@@ -1,0 +1,69 @@
+services:
+  # === BASE DE DATOS (MySQL) ===
+  mysql_db:
+    image: mysql:8.3
+    container_name: mysql_students
+    restart: always
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DB}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306"              # evita conflicto con MySQL local
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - students_net
+
+  # === BACKEND (Flask API) ===
+  flask_app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: flask_students
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${BACKEND_PORT}:5000"
+    environment:
+      MYSQL_HOST: mysql_db
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DB: ${MYSQL_DB}
+    depends_on:
+      - mysql_db
+    networks:
+      - students_net
+
+  # === FRONTEND (React + Vite) ===
+  react_app:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        MODE: docker
+    container_name: react_students
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${FRONTEND_PORT}:5173"
+    environment:
+      - VITE_API_URL=http://localhost:${BACKEND_PORT}
+    depends_on:
+      - flask_app
+    networks:
+      - students_net
+
+# === RED COMPARTIDA ENTRE LOS SERVICIOS ===
+networks:
+  students_net:
+
+# === VOLUMEN PARA PERSISTENCIA DE MYSQL ===
+volumes:
+  mysql_data:

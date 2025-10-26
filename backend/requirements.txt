@@ -1,0 +1,28 @@
+# === Framework principal ===
+Flask==3.1.2
+
+# === Extensiones Flask ===
+flask-cors==6.0.1
+Flask-SQLAlchemy==3.1.1
+
+# === Cliente MySQL ===
+PyMySQL==1.1.2
+
+# === Dependencias SQLAlchemy ===
+SQLAlchemy==2.0.44
+greenlet==3.2.4
+
+# === Utilidades ===
+python-dotenv==1.0.1      # ✅ necesario para cargar .env
+click==8.3.0
+Werkzeug==3.1.3
+itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+typing_extensions==4.15.0
+
+# === Seguridad y cifrado ===
+cryptography==43.0.1       # ✅ soporte MySQL 8 (auth caching_sha2_password)
+
+# === Desarrollo / depuración ===
+blinker==1.9.0
